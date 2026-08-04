@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expense Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ctext y=%2250%22 font-size=%2250%22%3E💰%3C/text%3E%3C/svg%3E">
+</head>
+<body class="onboarding-active">
+
+<!-- FIRST-TIME ONBOARDING -->
+<div class="onboarding-overlay" id="onboardingOverlay">
+  <div class="onboarding-card">
+    <div class="onboarding-progress" id="onboardingProgress">
+      <span class="ob-dot active" data-step="1"></span>
+      <span class="ob-dot" data-step="2"></span>
+      <span class="ob-dot" data-step="3"></span>
+    </div>
+
+    <div class="onboarding-step active" data-step="1">
+      <div class="onboarding-icon">👋</div>
+      <h2>Welcome! Let's set up your account</h2>
+      <p class="onboarding-sub">Just a few quick steps before you get started.</p>
+      <div class="form-row">
+        <label for="obName">Full name</label>
+        <input type="text" id="obName" placeholder="e.g. Aditya Sharma" maxlength="40" autocomplete="name">
+      </div>
+      <div class="form-row">
+        <label for="obEmail">Email</label>
+        <input type="email" id="obEmail" placeholder="you@example.com" maxlength="60" autocomplete="email">
+      </div>
+      <div class="field-error" id="obError1">Please enter your name and a valid email.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="obNext1" style="flex:1;">Continue</button>
+      </div>
+    </div>
+
+    <div class="onboarding-step" data-step="2">
+      <div class="onboarding-icon">🔒</div>
+      <h2>Set a password</h2>
+      <p class="onboarding-sub">This protects your ledger the next time you sign in.</p>
+      <div class="form-row">
+        <label for="obPassword">Password</label>
+        <input type="password" id="obPassword" placeholder="At least 6 characters" maxlength="40" autocomplete="new-password">
+      </div>
+      <div class="form-row">
+        <label for="obPasswordConfirm">Confirm password</label>
+        <input type="password" id="obPasswordConfirm" placeholder="Re-enter password" maxlength="40" autocomplete="new-password">
+      </div>
+      <div class="field-error" id="obError2">Passwords must match and be at least 6 characters.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="obBack2">Back</button>
+        <button type="button" class="btn-primary" id="obNext2">Continue</button>
+      </div>
+    </div>
+
+    <div class="onboarding-step" data-step="3">
+      <div class="onboarding-icon">🛡️</div>
+      <h2>Enable biometric login?</h2>
+      <p class="onboarding-sub">Use Face ID or fingerprint for faster sign-in next time.</p>
+      <div class="settings-row onboarding-toggle-row">
+        <span class="settings-icon">🛡️</span><span class="settings-row-label">Biometric Login</span>
+        <label class="switch"><input type="checkbox" id="obBiometric" checked><span class="slider"></span></label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="obBack3">Back</button>
+        <button type="button" class="btn-primary" id="obFinish">Finish setup</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <div class="welcome-bar">
+    <div class="welcome-user">
+      <div class="avatar-circle" id="avatarCircle">A</div>
+      <div class="welcome-text">
+        <div class="welcome-label">Welcome back</div>
+        <div class="welcome-name" id="welcomeName">Aditya</div>
+      </div>
+    </div>
+    <button class="bell-btn" id="bellBtn" aria-label="Notifications">🔔<span class="bell-dot" id="bellDot" style="display:none;"></span></button>
+  </div>
+  <div class="top-bar">
+    <div class="brand"><span class="glyph">💰</span><span class="word">Expense Tracker</span></div>
+    <div class="month-nav">
+      <button id="prevMonth" aria-label="Previous month">‹</button>
+      <span class="label" id="monthLabel">Aug 2026</span>
+      <button id="nextMonth" aria-label="Next month">›</button>
+    </div>
+    <button class="new-entry-btn" id="openModalBtn">+ New entry</button>
+  </div>
+
+  <div class="stats">
+    <div class="hero-carousel">
+      <div class="hero-track" id="heroTrack">
+        <!-- one slide per card is injected here by script.js -->
+      </div>
+    </div>
+    <div class="hero-dots" id="heroDots"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="ledger">Expense Tracker</button>
+    <button class="tab-btn" data-tab="budgets">Budgets</button>
+    <button class="tab-btn" data-tab="loans">Loans</button>
+    <button class="tab-btn" data-tab="insights">Insights</button>
+    <button class="tab-btn" data-tab="wallet">Wallet</button>
+    <button class="tab-btn" data-tab="settings">Settings</button>
+  </div>
+
+  <!-- LEDGER TAB -->
+  <div class="tab-panel active" id="tab-ledger">
+    <div class="toolbar">
+      <div class="search-wrap"><span>⌕</span><input type="search" id="searchInput" placeholder="Search notes or categories"></div>
+      <select id="filterType">
+        <option value="all">All types</option>
+        <option value="expense">Expenses</option>
+        <option value="income">Income</option>
+      </select>
+      <select id="filterCategory">
+        <option value="all">All categories</option>
+      </select>
+      <button class="export-btn" id="exportBtn">⬇ Export</button>
+    </div>
+    <div class="expense-tracker-card">
+      <ul class="ledger" id="ledgerList"></ul>
+      <div class="empty-ledger" id="emptyState" style="display:none;">
+        <div class="glyph">🧾</div>
+        <div>No entries this month — add one to open the ledger.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BUDGETS TAB -->
+  <div class="tab-panel" id="tab-budgets">
+    <div class="budget-grid" id="budgetGrid"></div>
+  </div>
+
+  <!-- LOANS TAB -->
+  <div class="tab-panel" id="tab-loans">
+    <div class="loans-head">
+      <div class="loans-total">
+        <div class="label">Total outstanding</div>
+        <div class="value" id="loansOutstanding">₹0</div>
+      </div>
+      <button class="new-entry-btn" id="addLoanBtn">+ Add loan</button>
+    </div>
+    <div class="loan-grid" id="loanGrid"></div>
+    <div class="empty-ledger" id="emptyLoans" style="display:none;">
+      <div class="glyph">🏦</div>
+      <div>No loans yet — add one, then log repayments under the "Loan repayment" category.</div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS TAB -->
+  <div class="tab-panel" id="tab-insights">
+    <div class="insights-grid">
+      <div class="insight-card">
+        <h3>Spending by category</h3>
+        <div class="chart-wrap">
+          <canvas id="catChart"></canvas>
+          <div class="chart-center" id="chartCenter">
+            <span class="cc-label">Total</span>
+            <span class="cc-value" id="chartCenterValue">₹0</span>
+          </div>
+        </div>
+        <div class="legend-list" id="legendList"></div>
+      </div>
+      <div class="insight-card">
+        <h3>Income vs. expenses — last 6 months</h3>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WALLET TAB -->
+  <div class="tab-panel" id="tab-wallet">
+    <div class="wallet-section">
+      <div class="wallet-section-head">
+        <h3>My Cards</h3>
+        <button class="link-btn" id="addCardBtn">+ Add card</button>
+      </div>
+      <div class="card-grid" id="cardGrid"></div>
+      <div class="empty-ledger" id="emptyCards" style="display:none;">
+        <div class="glyph">💳</div>
+        <div>No cards yet — add one to track it here.</div>
+      </div>
+    </div>
+
+    <div class="wallet-section">
+      <div class="wallet-section-head">
+        <h3>Accounts</h3>
+        <button class="link-btn" id="addAccountBtn">+ Add account</button>
+      </div>
+      <div class="account-list" id="accountList"></div>
+      <div class="empty-ledger" id="emptyAccounts" style="display:none;">
+        <div class="glyph">🏛️</div>
+        <div>No accounts yet — add one to see it here.</div>
+      </div>
+    </div>
+
+    <div class="wallet-section">
+      <div class="wallet-section-head"><h3>Recent Activity</h3></div>
+      <div class="expense-tracker-card">
+        <ul class="ledger" id="recentActivityList"></ul>
+        <div class="empty-ledger" id="emptyActivity" style="display:none;">
+          <div class="glyph">🧾</div>
+          <div>No transactions yet.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-panel" id="tab-settings">
+    <div class="profile-card">
+      <div class="profile-avatar-wrap">
+        <div class="avatar-circle large" id="settingsAvatar">A</div>
+      </div>
+      <div class="profile-name" id="settingsName">Aditya</div>
+      <div class="profile-email" id="settingsEmail">aditya@example.com</div>
+      <button class="edit-profile-btn" id="editProfileBtn">Edit Profile</button>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-label">Account</div>
+      <div class="settings-list">
+        <button type="button" class="settings-row" id="personalDetailsRow">
+          <span class="settings-icon">👤</span><span class="settings-row-label">Personal Details</span><span class="chev">›</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-label">Preferences</div>
+      <div class="settings-list">
+        <button type="button" class="settings-row" id="currencyRow">
+          <span class="settings-icon">💱</span><span class="settings-row-label">Currency</span>
+          <span class="settings-row-value" id="currencyValue">INR (₹)</span><span class="chev">›</span>
+        </button>
+        <button type="button" class="settings-row" id="startWeekRow">
+          <span class="settings-icon">📅</span><span class="settings-row-label">Start of Week</span>
+          <span class="settings-row-value" id="startWeekValue">Monday</span><span class="chev">›</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <div class="settings-label">Notifications</div>
+      <div class="settings-list">
+        <div class="settings-row">
+          <span class="settings-icon">🔔</span><span class="settings-row-label">Expense Alerts</span>
+          <label class="switch"><input type="checkbox" id="alertsToggle"><span class="slider"></span></label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <footer class="footer">
+    © 2026 Expense Tracker. All Rights Reserved.<br>
+    Developed by <strong>Kartik Joshi</strong>
+  </footer>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h2>New Entry</h2>
+    <form id="entryForm" novalidate>
+      <div class="form-row">
+        <div class="type-toggle">
+          <button type="button" data-type="expense" class="active">Expense</button>
+          <button type="button" data-type="income">Income</button>
+        </div>
+      </div>
+      <div class="form-row amount-row">
+        <label for="amountInput">Amount</label>
+        <div class="amount-input-wrap">
+          <span class="currency">₹</span>
+          <input type="number" id="amountInput" placeholder="0" step="any" min="0" inputmode="decimal">
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="descInput">Description</label>
+        <input type="text" id="descInput" placeholder="e.g. Weekly grocery run" maxlength="60">
+      </div>
+      <div class="two-col">
+        <div class="form-row">
+          <label for="categoryInput">Category</label>
+          <select id="categoryInput"></select>
+        </div>
+        <div class="form-row">
+          <label for="dateInput">Date</label>
+          <input type="date" id="dateInput">
+        </div>
+      </div>
+      <div class="form-row">
+        <label for="walletInput">Card / Account</label>
+        <select id="walletInput"></select>
+      </div>
+      <div class="form-row" id="loanRow" style="display:none;">
+        <label for="loanSelect">Which loan?</label>
+        <select id="loanSelect"></select>
+      </div>
+      <div class="field-error" id="formError">Please add a description and a valid amount.</div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelModalBtn">Cancel</button>
+        <button type="submit" class="btn-primary">Add to Ledger</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
